@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useMemo, useRef, type ReactElement, type ReactNode } from 'react'
+import { Suspense, useCallback, useEffect, useMemo, useRef, type ReactElement, type ReactNode } from 'react'
 import { Canvas, useFrame } from '@react-three/fiber'
 import { Html, OrbitControls, useGLTF, useProgress } from '@react-three/drei'
 import * as THREE from 'three'
@@ -165,6 +165,9 @@ function Clouds(props: { weather: Weather }): ReactElement {
   )
 }
 
+/** Height of the column the drops fall through; a drop that reaches the ground starts again at the top. */
+const PRECIPITATION_HEIGHT = 14
+
 function Precipitation(props: { weather: Weather }): ReactElement | null {
   const count = props.weather === 'snowy' ? 700 : 900
   const ref = useRef<THREE.Points>(null)
@@ -173,30 +176,43 @@ function Precipitation(props: { weather: Weather }): ReactElement | null {
     const arr = new Float32Array(count * 3)
     for (let i = 0; i < count; i++) {
       arr[i * 3] = (rand() - 0.5) * 40
-      arr[i * 3 + 1] = rand() * 14
+      arr[i * 3 + 1] = rand() * PRECIPITATION_HEIGHT
       arr[i * 3 + 2] = (rand() - 0.5) * 30
     }
     return arr
   }, [count])
   const speed = props.weather === 'snowy' ? 1.2 : 9
+  // Every drop falls the same distance each frame, so the CPU keeps one number (the fall so far,
+  // wrapped to the column) and the vertex shader moves each drop by it: y = mod(y0 - fall, height),
+  // exactly what stepping every drop down and wrapping it at the ground gives.
+  const fall = useRef({ value: 0 })
+  // A new set of drops (rain <-> snow) starts where it was placed, as each drop did before.
+  useEffect(() => {
+    fall.current.value = 0
+  }, [positions])
   useFrame((_, dt) => {
-    const pts = ref.current
-    if (!pts) return
-    const attr = pts.geometry.getAttribute('position') as THREE.BufferAttribute
-    for (let i = 0; i < count; i++) {
-      let y = attr.getY(i) - speed * dt
-      if (y < 0) y += 14
-      attr.setY(i, y)
-    }
-    attr.needsUpdate = true
+    if (!ref.current) return
+    fall.current.value = (fall.current.value + speed * dt) % PRECIPITATION_HEIGHT
   })
+  const fallInShader = useCallback((shader: THREE.WebGLProgramParametersWithUniforms) => {
+    shader.uniforms.uFall = fall.current
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nuniform float uFall;')
+      .replace('#include <begin_vertex>', `#include <begin_vertex>\ntransformed.y = mod(transformed.y - uFall, ${PRECIPITATION_HEIGHT.toFixed(1)});`)
+  }, [])
   if (props.weather !== 'rainy' && props.weather !== 'snowy') return null
   return (
     <points ref={ref}>
       <bufferGeometry>
         <bufferAttribute attach="attributes-position" args={[positions, 3]} />
       </bufferGeometry>
-      <pointsMaterial color={props.weather === 'snowy' ? '#ffffff' : '#bcd4f0'} size={props.weather === 'snowy' ? 0.12 : 0.06} transparent opacity={0.85} />
+      <pointsMaterial
+        color={props.weather === 'snowy' ? '#ffffff' : '#bcd4f0'}
+        size={props.weather === 'snowy' ? 0.12 : 0.06}
+        transparent
+        opacity={0.85}
+        onBeforeCompile={fallInShader}
+      />
     </points>
   )
 }
