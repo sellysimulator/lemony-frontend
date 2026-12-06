@@ -1,4 +1,4 @@
-import type { ReactElement, ReactNode } from 'react'
+import { useState, type ReactElement, type ReactNode } from 'react'
 import { Plus, Trash2, TriangleAlert } from 'lucide-react'
 import type { IngredientConfig, Limits, PackOffer, PackOption } from '../../types/game'
 import { money, pct } from '../../utils/format'
@@ -15,6 +15,10 @@ function nextPack(packs: PackOption[], maxSize: number): PackOption {
   while (packs.some((p) => p.size === size) && size > 1) size -= 1
   return { size, discount: biggest.discount }
 }
+
+/** Row keys for the pack list: client-only, never part of the config sent to the server. */
+let lastRowId = 0
+const newRowId = () => ++lastRowId
 
 /**
  * The packs of one ingredient. The server's limits set how many sizes, how big and how deep a
@@ -35,6 +39,24 @@ export default function PacksEditor(props: {
   const maxPacks = limits.packs.max
   const offerFor = (size: number) => props.offers?.find((o) => o.size === size) ?? null
   const set = (i: number, patch: Partial<PackOption>) => props.onChange(cfg.packs.map((p, j) => (j === i ? { ...p, ...patch } : p)))
+  // One stable key per row, so removing a row unmounts that row (and its half-typed input)
+  // rather than shifting the others' state up. Add and remove keep them in step; a change made
+  // elsewhere (Reset to defaults) that alters the count starts a fresh set.
+  const [rowIds, setRowIds] = useState(() => cfg.packs.map(newRowId))
+  let ids = rowIds
+  if (ids.length !== cfg.packs.length) {
+    ids = cfg.packs.map(newRowId)
+    setRowIds(ids)
+  }
+  const rows = cfg.packs.map((pack, i) => ({ pack, id: ids[i] }))
+  const add = () => {
+    setRowIds([...ids, newRowId()])
+    props.onChange([...cfg.packs, nextPack(cfg.packs, limits.pack_size.max)])
+  }
+  const remove = (i: number) => {
+    setRowIds(ids.filter((_, j) => j !== i))
+    props.onChange(cfg.packs.filter((_, j) => j !== i))
+  }
 
   return (
     <div role="group" aria-label="Packs on sale">
@@ -43,10 +65,10 @@ export default function PacksEditor(props: {
         {props.info}
       </div>
       <ul className="mt-2 space-y-2">
-        {cfg.packs.map((pack, i) => {
+        {rows.map(({ pack, id }, i) => {
           const offer = offerFor(pack.size)
           return (
-            <li key={i} className="rounded-lg border border-border bg-surface-sunken/40 p-3">
+            <li key={id} className="rounded-lg border border-border bg-surface-sunken/40 p-3">
               <div className="grid grid-cols-[1fr_1fr_auto] items-end gap-2">
                 <NumberField
                   compact
@@ -71,7 +93,7 @@ export default function PacksEditor(props: {
                   type="button"
                   aria-label={`Remove the pack of ${pack.size}`}
                   disabled={cfg.packs.length <= limits.packs.min}
-                  onClick={() => props.onChange(cfg.packs.filter((_, j) => j !== i))}
+                  onClick={() => remove(i)}
                   className="flex size-11 items-center justify-center rounded-lg border border-stone-300 bg-white text-ink-muted hover:border-bad hover:text-bad disabled:opacity-40 disabled:hover:border-stone-300 disabled:hover:text-ink-muted"
                 >
                   <Trash2 aria-hidden className="size-4" />
@@ -99,7 +121,7 @@ export default function PacksEditor(props: {
       <button
         type="button"
         disabled={cfg.packs.length >= maxPacks}
-        onClick={() => props.onChange([...cfg.packs, nextPack(cfg.packs, limits.pack_size.max)])}
+        onClick={add}
         className="mt-2 flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border-2 border-dashed border-stone-300 text-sm font-semibold text-ink-muted hover:border-brand-strong hover:text-ink disabled:opacity-40"
       >
         <Plus aria-hidden className="size-4" />

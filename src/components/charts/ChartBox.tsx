@@ -6,7 +6,8 @@ export interface TableRows {
 }
 
 /** Turns the older `{ head, rows }` table into the node `ChartBox` shows. */
-// eslint-disable-next-line react-refresh/only-export-components -- the kit's one table helper lives beside ChartBox
+/* eslint-disable react-refresh/only-export-components -- the kit's one table helper lives beside ChartBox */
+// react-doctor-disable-next-line react-doctor/only-export-components -- the kit's one table helper lives beside ChartBox
 export function tableFromRows(t: TableRows): ReactElement {
   return (
     <table className="w-full text-sm tabular-nums">
@@ -21,6 +22,7 @@ export function tableFromRows(t: TableRows): ReactElement {
       </thead>
       <tbody>
         {t.rows.map((r, i) => (
+          // react-doctor-disable-next-line react-doctor/no-array-index-as-key -- display-only table rows with no state; two rows can be identical
           <tr key={i} className="odd:bg-surface-sunken/40">
             {r.map((c, j) => (
               <td key={j} className="px-2 py-1">
@@ -33,6 +35,7 @@ export function tableFromRows(t: TableRows): ReactElement {
     </table>
   )
 }
+/* eslint-enable react-refresh/only-export-components */
 
 /** Shows `fallback` once a descendant throws. */
 class ChartErrorBoundary extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {

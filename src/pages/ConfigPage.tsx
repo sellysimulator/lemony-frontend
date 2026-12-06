@@ -1,4 +1,4 @@
-import { useEffect, useId, useState, type ReactElement, type ReactNode } from 'react'
+import { useEffect, useId, useMemo, useState, type ReactElement, type ReactNode } from 'react'
 import { CalendarDays, CircleCheck, CircleX, Clock, CloudSun, CupSoda, Info, LoaderCircle, Package, RotateCcw, Users } from 'lucide-react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import Layout from '../components/shared/Layout'
@@ -146,6 +146,7 @@ function ConfigPage(): ReactElement {
   // The server owns the rules and every figure: ask it, never re-implement them here. A
   // rate-limited answer (429) is asked again after its Retry-After, so Start is never left off
   // for good: the verdict gates it.
+  // react-doctor-disable-next-line react-doctor/effect-needs-cleanup -- the cleanup clears both timers (debounce and 429 retry) and drops late replies
   useEffect(() => {
     if (!config) return
     let live = true
@@ -179,6 +180,13 @@ function ConfigPage(): ReactElement {
       useGameStore.setState({ lastError: null })
     }
   }, [lastError, config])
+
+  // What the help reads: the draft, the server's limits and its latest figures (stale while an
+  // edit waits for its reply). Built above the early returns, as a hook must be.
+  const docsConfig = useMemo(
+    () => (config && limits ? { config, limits, preview: preview.reply, stale: preview.for !== config } : null),
+    [config, limits, preview.reply, preview.for],
+  )
 
   if (loadError) {
     return (
@@ -223,7 +231,7 @@ function ConfigPage(): ReactElement {
 
   return (
     <Layout>
-      <DocsConfigContext.Provider value={{ config, limits, preview: figures, stale: checking }}>
+      <DocsConfigContext.Provider value={docsConfig}>
         <div className="mx-auto max-w-3xl">
           <div className="mb-6 flex flex-wrap items-end gap-4">
             <div className="min-w-0 flex-1">

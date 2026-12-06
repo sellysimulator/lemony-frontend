@@ -56,6 +56,20 @@ describe('Layout header', () => {
     expect(h.auth.logout).toHaveBeenCalledTimes(1)
   })
 
+  it('a failed sign-out is logged, not left as an unhandled rejection', async () => {
+    h.auth.mode = 'authenticated'
+    h.auth.firebaseUser = { displayName: 'Ana', photoURL: null }
+    const failure = new Error('network down')
+    h.auth.logout = vi.fn(async (): Promise<void> => {
+      throw failure
+    })
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    renderLayout()
+    await userEvent.click(screen.getByRole('button', { name: 'Sign out' }))
+    await vi.waitFor(() => expect(logged).toHaveBeenCalledWith('Sign-out failed', failure))
+    expect(screen.getByText('page')).toBeInTheDocument()
+  })
+
   it('a guest sees Guest, Profile and Sign in, and no Sign out', async () => {
     renderLayout()
     expect(screen.getByText('Guest')).toBeInTheDocument()

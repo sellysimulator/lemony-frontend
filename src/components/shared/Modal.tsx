@@ -17,6 +17,7 @@ export default function Modal(props: { open: boolean; onClose(): void; title: Re
   }, [props.open])
 
   return (
+    // react-doctor-disable-next-line react-doctor/click-events-have-key-events, react-doctor/no-noninteractive-element-interactions -- backdrop click only; the native <dialog> closes on Escape and has a Close button
     <dialog
       ref={ref}
       aria-labelledby={titleId}

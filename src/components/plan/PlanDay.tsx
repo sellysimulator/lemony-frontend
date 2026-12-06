@@ -53,6 +53,7 @@ export default function PlanDay(props: { state: GameState }): ReactElement {
       const count = (prev[name][size] ?? 0) + delta
       if (count < packsPerSize.min || count > packsPerSize.max) return prev
       const next = structuredClone(prev)
+      // react-doctor-disable-next-line react-doctor/no-side-effect-in-state-updater-function -- writes only to this updater's own structuredClone
       next[name][size] = count
       return next
     })
@@ -189,6 +190,7 @@ export default function PlanDay(props: { state: GameState }): ReactElement {
                 value={priceDraft ?? String(price)}
                 onChange={(e) => {
                   setPriceDraft(e.target.value)
+                  // react-doctor-disable-next-line react-doctor/no-unguarded-numeric-input-parse -- blank and non-finite input is never stored (next line)
                   const n = Number(e.target.value)
                   if (e.target.value.trim() !== '' && Number.isFinite(n)) setPrice(n)
                 }}
@@ -252,6 +254,7 @@ export default function PlanDay(props: { state: GameState }): ReactElement {
                   {line.batches.length ? (
                     <div className="mt-1 flex flex-wrap gap-1">
                       {line.batches.map((b, i) => (
+                        // react-doctor-disable-next-line react-doctor/no-array-index-as-key -- display-only chips redrawn from each server state; batches have no id and two can match
                         <span key={i} className="rounded bg-surface-sunken px-1.5 py-0.5 text-xs" title={`${pct(b.risk_tonight)} spoil chance tonight`}>
                           {b.qty} × {b.age}d
                           {b.risk_tonight > 0 ? (

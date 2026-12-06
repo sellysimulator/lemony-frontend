@@ -90,7 +90,7 @@ export default function Board2D(props: BoardProps): ReactElement {
 
   return (
     <div className={`relative aspect-[16/8] w-full overflow-hidden rounded-2xl border border-border shadow-inner ${SKY[props.weather]}`}>
-      <div className="absolute transition-all" style={{ left: `${sunX}%`, top: `${sunY}%` }} aria-hidden>
+      <div className="absolute transition-[left,top]" style={{ left: `${sunX}%`, top: `${sunY}%` }} aria-hidden>
         {props.weather === 'sunny' ? (
           <Sun className="size-12 fill-yellow-300 text-yellow-500" />
         ) : (

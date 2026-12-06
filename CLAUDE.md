@@ -178,6 +178,19 @@ npm test                 # vitest run + jsdom, src/__tests__/ (npm run test:watc
 Verify with build, lint and tests. Visual checks (screenshots, headless browsers) are the
 user's job — don't run them unless asked.
 
+### react-doctor
+
+`npx react-doctor@0.9.23 . --no-telemetry` should report nothing. `doctor.config.json` turns
+off, the same in every Novus game: `no-high-complexity-react-function` and
+`no-giant-component` (style metrics; splitting is a separate job), `prefer-dynamic-import`
+(lazy chart chunks can fail to load after a deploy mid-session; small gain),
+`js-set-map-lookups` and `js-index-maps` (tiny bounded collections),
+`auth-token-in-web-storage` (the stored value is the game session token, which authorises
+nothing; see the backend's invariants), and `only-export-components` under `src/pages/**`
+(each page exports its `route`). Anything else is fixed, or suppressed on the line above with
+a reason: `// react-doctor-disable-next-line react-doctor/<rule> -- <why>` (`{/* … */}` in
+JSX). `--no-respect-inline-disables` lists what the suppressions hide.
+
 ## Contracts that span both repos
 
 Change these together, backend first, and ship both halves in the same window. The
@@ -270,7 +283,7 @@ explicit before/after proposal instead of rewriting it.
   `board3d/credits.ts` (shown on `/credits`; `modelFiles` checks both lists).
 - **`DayView`'s rAF effect disables exhaustive-deps on purpose** (restarts only when the
   watched day changes).
-- **Test coverage** (26 files, 251 tests) is mostly pure logic (timeline, sceneModel,
+- **Test coverage** (26 files, 252 tests) is mostly pure logic (timeline, sceneModel,
   gameStore, openDayReport, planPreview), plus component and handler tests (`fields`,
   `Select`, `PlanDay`, `playAgain`, `resultsPage` (`/results/:publicId` signed out through
   `App`, touching no storage; the end screen's link), `socketHandlers` (also the abuse-limit handling),
@@ -281,7 +294,7 @@ explicit before/after proposal instead of rewriting it.
   gradient, `noClientFormulas` on any removed formula copy, `firebaseFile` pins the
   `firebase.ts` exports, `modelFiles` that every model is shipped and credited, `hostingFiles` the page title/description and `firebase.json`
   headers), plus `socketAuth` (the handshake identity), `reconnectingNotice` and `Layout`
-  (the guest mid-game sign-in question). Most components and `api/` are untested.
+  (the guest mid-game sign-in question; a failed sign-out is logged). Most components and `api/` are untested.
 
 ## Deploy
 
