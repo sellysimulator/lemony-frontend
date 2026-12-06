@@ -16,7 +16,7 @@ function HourGrid({ days, hours }: { days: DayRecord[]; hours: number[] }): Reac
   return (
     <div className="mt-3 overflow-x-auto rounded-2xl border border-border bg-surface-raised p-4 shadow-sm">
       <p className="mb-2 font-bold">Success rate by day and hour</p>
-      <table role="table" aria-label="Success rate by day and hour" className="w-full text-xs tabular-nums">
+      <table aria-label="Success rate by day and hour" className="w-full text-xs tabular-nums">
         <thead>
           <tr>
             <th scope="col" className="px-2 py-1 text-left font-semibold">Day</th>

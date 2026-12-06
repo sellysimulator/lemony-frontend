@@ -147,13 +147,13 @@ function ProfilePage(): ReactElement {
         )}
         {total > PAGE_SIZE ? (
           <div className="mt-3 flex items-center gap-2 text-sm">
-            <button type="button" disabled={page === 1} onClick={() => setPage(page - 1)} className="rounded border border-border px-2 py-1 disabled:opacity-30">
+            <button type="button" aria-label="Previous page" disabled={page === 1} onClick={() => setPage(page - 1)} className="rounded border border-border px-2 py-1 disabled:opacity-30">
               ←
             </button>
             <span>
               Page {page} of {Math.ceil(total / PAGE_SIZE)}
             </span>
-            <button type="button" disabled={page * PAGE_SIZE >= total} onClick={() => setPage(page + 1)} className="rounded border border-border px-2 py-1 disabled:opacity-30">
+            <button type="button" aria-label="Next page" disabled={page * PAGE_SIZE >= total} onClick={() => setPage(page + 1)} className="rounded border border-border px-2 py-1 disabled:opacity-30">
               →
             </button>
           </div>

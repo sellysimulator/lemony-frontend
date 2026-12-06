@@ -32,7 +32,7 @@ export default function Layout(props: { children: ReactNode; wide?: boolean }): 
             {mode === 'authenticated' ? (
               <button
                 type="button"
-                onClick={() => void logout().then(() => navigate('/'))}
+                onClick={() => void logout().then(() => navigate('/')).catch((err) => console.error('Sign-out failed', err))}
                 className="rounded-md border border-border px-2 py-1 text-ink-muted hover:border-brand-strong hover:text-ink"
               >
                 Sign out

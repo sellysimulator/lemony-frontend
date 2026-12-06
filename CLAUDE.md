@@ -283,7 +283,7 @@ explicit before/after proposal instead of rewriting it.
   `board3d/credits.ts` (shown on `/credits`; `modelFiles` checks both lists).
 - **`DayView`'s rAF effect disables exhaustive-deps on purpose** (restarts only when the
   watched day changes).
-- **Test coverage** (26 files, 251 tests) is mostly pure logic (timeline, sceneModel,
+- **Test coverage** (26 files, 252 tests) is mostly pure logic (timeline, sceneModel,
   gameStore, openDayReport, planPreview), plus component and handler tests (`fields`,
   `Select`, `PlanDay`, `playAgain`, `resultsPage` (`/results/:publicId` signed out through
   `App`, touching no storage; the end screen's link), `socketHandlers` (also the abuse-limit handling),
@@ -294,7 +294,7 @@ explicit before/after proposal instead of rewriting it.
   gradient, `noClientFormulas` on any removed formula copy, `firebaseFile` pins the
   `firebase.ts` exports, `modelFiles` that every model is shipped and credited, `hostingFiles` the page title/description and `firebase.json`
   headers), plus `socketAuth` (the handshake identity), `reconnectingNotice` and `Layout`
-  (the guest mid-game sign-in question). Most components and `api/` are untested.
+  (the guest mid-game sign-in question; a failed sign-out is logged). Most components and `api/` are untested.
 
 ## Deploy
 
