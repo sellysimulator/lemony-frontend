@@ -280,7 +280,9 @@ explicit before/after proposal instead of rewriting it.
   positions, triangles, names and bounds exactly as in the originals (gltf-transform, run
   once outside the repo). drei's `useGLTF` bundles the meshopt decoder; don't use Draco or
   KTX2, whose decoders would come from a CDN. Models are CC-BY — add any new one to
-  `board3d/credits.ts` (shown on `/credits`; `modelFiles` checks both lists).
+  `board3d/credits.ts` (shown on `/credits`; `modelFiles` checks both lists). Anything holding a
+  drei `<Html>` label goes inside `Scene`'s `AfterCanvasSetup`: mounted in the canvas's first
+  commit (every 3D re-mount, models cached) a label lost its text and threw `removeChild`.
 - **`DayView`'s rAF effect disables exhaustive-deps on purpose** (restarts only when the
   watched day changes).
 - **Test coverage** (26 files, 252 tests) is mostly pure logic (timeline, sceneModel,
