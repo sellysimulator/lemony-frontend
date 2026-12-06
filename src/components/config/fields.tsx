@@ -49,6 +49,7 @@ export function NumberField(props: {
           value={draft ?? String(props.value)}
           onChange={(e) => {
             setDraft(e.target.value)
+            // react-doctor-disable-next-line react-doctor/no-unguarded-numeric-input-parse -- blank and non-finite input is never reported (next line)
             const n = Number(e.target.value)
             if (e.target.value.trim() !== '' && Number.isFinite(n)) props.onChange(n)
           }}

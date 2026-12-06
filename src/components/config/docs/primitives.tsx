@@ -18,6 +18,7 @@ export function List(props: { items: ReactNode[] }): ReactElement {
   return (
     <ul className="mt-2 list-disc space-y-1 pl-5 leading-relaxed marker:text-brand-strong">
       {props.items.map((item, i) => (
+        // react-doctor-disable-next-line react-doctor/no-array-index-as-key -- static list: a help entry's fixed bullet points
         <li key={i}>{item}</li>
       ))}
     </ul>
@@ -64,6 +65,7 @@ export function Table(props: { head: string[]; rows: ReactNode[][] }): ReactElem
         </thead>
         <tbody>
           {props.rows.map((r, i) => (
+            // react-doctor-disable-next-line react-doctor/no-array-index-as-key -- static list: a help entry's fixed table rows
             <tr key={i} className="border-b border-border last:border-0">
               {r.map((c, j) => (
                 <td key={j} className="px-2 py-1.5">

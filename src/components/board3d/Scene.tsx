@@ -120,6 +120,7 @@ function Props(props: { model: 'tree' | 'grass'; spots: Prop[] }): ReactElement 
   return (
     <>
       {props.spots.map((p, i) => (
+        // react-doctor-disable-next-line react-doctor/no-array-index-as-key -- static list: one clone per fixed spot (TREES / GRASS constants)
         <primitive key={i} object={copies[i]} position={[p.x, 0, p.z]} rotation={[0, p.rotY, 0]} scale={p.scale} />
       ))}
     </>
@@ -159,6 +160,7 @@ function Clouds(props: { weather: Weather }): ReactElement {
   return (
     <>
       {cover.clouds.map((spec, i) => (
+        // react-doctor-disable-next-line react-doctor/no-array-index-as-key -- static list: cloudCover() gives a fixed set per weather, one clone each
         <Cloud key={i} spec={spec} model={copies[i]} />
       ))}
     </>

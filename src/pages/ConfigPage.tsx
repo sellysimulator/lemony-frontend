@@ -146,6 +146,7 @@ function ConfigPage(): ReactElement {
   // The server owns the rules and every figure: ask it, never re-implement them here. A
   // rate-limited answer (429) is asked again after its Retry-After, so Start is never left off
   // for good: the verdict gates it.
+  // react-doctor-disable-next-line react-doctor/effect-needs-cleanup -- the cleanup clears both timers (debounce and 429 retry) and drops late replies
   useEffect(() => {
     if (!config) return
     let live = true
